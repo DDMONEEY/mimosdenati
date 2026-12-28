@@ -4,8 +4,8 @@ import { WhatsAppLink } from "@/components/shared/WhatsAppLink";
 import { Button } from "@/components/ui/button";
 import { kitsSection } from "@/config/content";
 import { kitMagnets } from "@/config/images";
-import { canPayInInstallments, commerce, unitPixPriceCents } from "@/config/products";
-import { formatList, formatPrice } from "@/lib/format";
+import { canPayInInstallments, unitPixPriceCents } from "@/config/products";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/catalog";
 
@@ -19,8 +19,6 @@ const tilts = [-2, 1.5, -1, 2, -1.5, 1];
 
 export function KitCard({ product, photoOffset = 0 }: KitCardProps) {
   const { featured } = product;
-  const { installments, paymentMethods } = commerce;
-  const cardMethods = formatList(paymentMethods.filter((method) => method !== "Pix"));
   const headingId = `${product.id}-title`;
 
   return (
@@ -101,17 +99,12 @@ export function KitCard({ product, photoOffset = 0 }: KitCardProps) {
             )}
           >
             <div className="flex items-baseline justify-between gap-4">
-              <dt className={featured ? "text-sage-100" : "text-stone"}>
-                Preço normal
-                <span className="hidden min-[22rem]:inline"> ({cardMethods})</span>
-              </dt>
+              <dt className={featured ? "text-sage-100" : "text-stone"}>No cartão</dt>
               <dd className="font-medium whitespace-nowrap">{formatPrice(product.priceCents)}</dd>
             </div>
             {canPayInInstallments(product) && (
               <p className={cn("mt-1.5", featured ? "text-sage-100" : "text-stone")}>
-                Em até {installments.max}x de{" "}
-                {formatPrice(Math.round(product.priceCents / installments.max))}
-                {installments.interestFree && " sem juros"}
+                Parcelamento disponível, mediante consulta
               </p>
             )}
           </div>

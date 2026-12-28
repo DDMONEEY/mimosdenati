@@ -8,12 +8,12 @@
 import { commerce, products } from "@/config/products";
 import { formatList, formatPrice } from "@/lib/format";
 
-const { installments, pix, production, paymentMethods } = commerce;
+const { card, pix, production, paymentMethods, shipping: shippingRules } = commerce;
 
 const productionTime = `${production.minBusinessDays} a ${production.maxBusinessDays} dias úteis`;
 const paymentList = formatList(paymentMethods);
-const installmentsText = `até ${installments.max}x ${installments.interestFree ? "sem juros" : ""}`.trim();
-const minInstallmentOrder = formatPrice(installments.minOrderCents);
+const installmentsThreshold = formatPrice(card.installmentsAboveCents);
+const maxKitUnits = commerce.customQuoteAboveUnits;
 const kitSizes = formatList(
   products.map((product) => String(product.quantity)),
   "ou",
@@ -36,7 +36,41 @@ export const kitsSection = {
   subtitle:
     "Seja para decorar seu cantinho, surpreender alguém especial ou eternizar momentos, temos o mimo perfeito para você.",
   cta: "Quero esse kit",
-  note: "Frete à parte: o valor da entrega não está incluso nos kits e é combinado no momento do pedido.",
+  customQuote: {
+    text: `Precisa de mais de ${maxKitUnits} unidades?`,
+    cta: "Peça um orçamento personalizado",
+    message: `Olá! Conheci a Mimos de Nati pelo site e gostaria de um orçamento personalizado para mais de ${maxKitUnits} fotoímãs.`,
+  },
+  shippingNote: "Frete incluso para regiões selecionadas.",
+  shippingCta: "Consulte pelo seu CEP",
+};
+
+export const shipping = {
+  title: "Consulte o frete",
+  description:
+    "O frete é incluso para regiões selecionadas. Escolha o kit e informe seu CEP para consultar as condições de envio para o seu endereço.",
+  origin: `Envios a partir de ${shippingRules.originCity}, realizados às ${shippingRules.dispatchDay}.`,
+  kitLabel: "Kit",
+  cepLabel: "CEP de entrega",
+  submit: "Consultar frete",
+  loading: "Consultando",
+  orderWithOption: "Pedir",
+  askOnWhatsApp: "Consultar o frete pelo WhatsApp",
+  included: {
+    title: "Frete incluso para o seu CEP",
+    description: "Seu endereço está em uma das regiões com frete incluso no valor do kit.",
+    cta: "Fazer pedido",
+  },
+  resultsFor: (productName: string, cep: string) =>
+    `Opções de envio do ${productName} para o CEP ${cep}:`,
+  deliveryTime: (days: number) =>
+    `Entrega em até ${days} ${days === 1 ? "dia útil" : "dias úteis"} após a postagem`,
+  disclaimer: `Valores e prazos estimados pelas transportadoras, confirmados no momento do pedido. O prazo de entrega é somado ao prazo de produção de ${productionTime}.`,
+  errors: {
+    invalidCep: "Confira o CEP informado: ele precisa ter 8 dígitos.",
+    noOptions: "Não encontramos opções de envio para esse CEP.",
+    unavailable: "A consulta online não está disponível no momento.",
+  },
 };
 
 export const gallerySection = {
@@ -96,14 +130,29 @@ export const conditionsSection = {
       description: "Preço especial em todos os kits para pagamentos via Pix.",
     },
     {
-      icon: "installments",
-      title: `${installmentsText.charAt(0).toUpperCase()}${installmentsText.slice(1)}`,
-      description: `Nas compras a partir de ${minInstallmentOrder}.`,
+      icon: "deposit",
+      title: "Pix em duas etapas",
+      description: `${pix.depositPercent}% na confirmação do pedido e ${100 - pix.depositPercent}% antes do envio.`,
     },
     {
-      icon: "methods",
-      title: `${paymentList.charAt(0).toUpperCase()}${paymentList.slice(1)}`,
-      description: "Escolha a forma de pagamento que preferir.",
+      icon: "card",
+      title: "Cartão",
+      description: `Pagamento integral no pedido, com parcelamento disponível para compras acima de ${installmentsThreshold}, mediante consulta.`,
+    },
+    {
+      icon: "custom",
+      title: `Acima de ${maxKitUnits} unidades`,
+      description: "Pedidos maiores recebem um orçamento personalizado.",
+    },
+    {
+      icon: "shipping",
+      title: "Frete incluso",
+      description: "Para regiões selecionadas, mediante consulta ao CEP.",
+    },
+    {
+      icon: "dispatch",
+      title: `Envios às ${shippingRules.dispatchDay}`,
+      description: "Conforme a programação de produção.",
     },
   ],
 } as const;
@@ -115,11 +164,11 @@ export const delivery = {
     "Cada pedido é produzido especialmente para você, com carinho e atenção aos detalhes.",
     `O prazo de produção é de ${productionTime} após a confirmação do pagamento e o recebimento das fotos.`,
     "A entrega presencial é combinada no momento do pedido, com taxa quando aplicável.",
-    "O frete é cobrado à parte e não está incluso no valor dos kits.",
+    `Os envios são realizados às ${shippingRules.dispatchDay}, conforme a programação de produção, com frete incluso para regiões selecionadas, mediante consulta ao CEP.`,
   ],
   highlights: [
     { value: productionTime, label: "Prazo de produção" },
-    { value: "Entrega presencial", label: "Combinada no momento do pedido" },
+    { value: `Envios às ${shippingRules.dispatchDay}`, label: "Conforme a programação de produção" },
   ],
 };
 
@@ -145,7 +194,7 @@ export const faq = [
   },
   {
     question: "Quantas fotos posso enviar?",
-    answer: `A quantidade de fotos acompanha o kit escolhido: ${kitSizes} fotoímãs. Se precisar de uma quantidade diferente, fale com a gente pelo WhatsApp.`,
+    answer: `A quantidade de fotos acompanha o kit escolhido: ${kitSizes} fotoímãs. Para pedidos acima de ${maxKitUnits} unidades, fazemos um orçamento personalizado pelo WhatsApp.`,
   },
   {
     question: "Como envio minhas fotografias?",
@@ -158,7 +207,7 @@ export const faq = [
   },
   {
     question: "Quais são as formas de pagamento?",
-    answer: `Aceitamos ${paymentList}. Nas compras a partir de ${minInstallmentOrder}, você pode parcelar em ${installmentsText}.`,
+    answer: `Aceitamos ${paymentList}. No Pix, você paga ${pix.depositPercent}% na confirmação do pedido e ${100 - pix.depositPercent}% antes do envio. No cartão, o pagamento é integral no pedido, com parcelamento disponível para compras acima de ${installmentsThreshold}, mediante consulta.`,
   },
   {
     question: "Existe desconto para pagamento via Pix?",
@@ -172,12 +221,12 @@ export const faq = [
   {
     question: "Como funciona a entrega?",
     answer:
-      "A entrega presencial é combinada no momento do pedido, com taxa quando aplicável. Para outras necessidades de entrega, fale com a gente pelo WhatsApp.",
+      `A entrega presencial é combinada no momento do pedido, com taxa quando aplicável. Os envios são realizados às ${shippingRules.dispatchDay}, conforme a programação de produção.`,
   },
   {
     question: "O frete está incluso no valor do kit?",
     answer:
-      "Não. O frete é cobrado à parte e o valor é informado no momento do pedido, pelo WhatsApp.",
+      "O frete é incluso para regiões selecionadas. Informe seu CEP na seção de kits ou fale com a gente pelo WhatsApp para consultar as condições para o seu endereço.",
   },
   {
     question: "Posso escolher fotos diferentes para cada fotoímã?",
@@ -199,7 +248,7 @@ export const footer = {
     "Pedidos realizados pelo WhatsApp.",
     `Pagamento via ${paymentList}.`,
     `Produção em ${productionTime}.`,
-    "Entrega presencial combinada no pedido.",
-    "Frete à parte.",
+    `Envios às ${shippingRules.dispatchDay}.`,
+    "Frete incluso para regiões selecionadas.",
   ],
 };

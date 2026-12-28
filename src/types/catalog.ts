@@ -36,16 +36,23 @@ export interface CommerceConditions {
   pix: {
     /** Desconto máximo no Pix, em porcentagem. */
     maxDiscountPercent: number;
+    /** Percentual pago na confirmação do pedido; o restante, antes do envio. */
+    depositPercent: number;
   };
-  installments: {
-    max: number;
-    /** Valor mínimo da compra para parcelar, em centavos. */
-    minOrderCents: number;
-    interestFree: boolean;
+  card: {
+    /** Parcelamento disponível (mediante consulta) para compras acima deste valor, em centavos. */
+    installmentsAboveCents: number;
   };
+  /** Pedidos acima desta quantidade recebem orçamento personalizado. */
+  customQuoteAboveUnits: number;
   paymentMethods: string[];
   production: {
     minBusinessDays: number;
     maxBusinessDays: number;
+  };
+  shipping: {
+    originCity: string;
+    /** Dia da semana em que os envios são realizados. */
+    dispatchDay: string;
   };
 }

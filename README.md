@@ -36,7 +36,8 @@ Cloudflare Pages, Hostinger etc.
 | O quê | Arquivo |
 | --- | --- |
 | WhatsApp, Instagram, menu, faixa superior | `src/config/site.ts` |
-| Kits, preços, Pix, parcelamento, prazo | `src/config/products.ts` |
+| Kits, preços, Pix, cartão, prazo, envios | `src/config/products.ts` |
+| Origem, embalagens e regiões com frete incluso | `api/frete.ts` |
 | Textos das seções e FAQ | `src/config/content.ts` |
 | Fotos usadas em cada seção | `src/config/images.ts` |
 | Cores, fontes e sombras | `src/index.css` |
@@ -72,3 +73,29 @@ A arquitetura já prevê a transição:
   "adicionar ao carrinho".
 - `SiteLayout` envolve as páginas; novas rotas (produto, carrinho, checkout)
   entram em `src/pages/` com a adição de um roteador.
+
+## Consulta de frete (Melhor Envio)
+
+O bloco "Consulte o frete" (seção de kits) chama a função serverless
+[`api/frete.ts`](api/frete.ts), que cota o envio na API do Melhor Envio a partir
+de Marialva/PR (CEP 86990-000).
+
+Para ativar na Vercel, em **Settings → Environment Variables**:
+
+| Variável | Obrigatória | Valor |
+| --- | --- | --- |
+| `MELHOR_ENVIO_TOKEN` | sim | token gerado no painel do Melhor Envio (permissão de cálculo de frete) |
+| `MELHOR_ENVIO_EMAIL` | não | e-mail de contato enviado à API |
+| `MELHOR_ENVIO_SANDBOX` | não | `true` para usar o ambiente de testes |
+
+Depois de salvar, faça um novo deploy. Enquanto o token não estiver configurado,
+o bloco informa que a consulta online está indisponível e oferece o WhatsApp.
+
+No topo de `api/frete.ts` ficam os ajustes do frete:
+
+- `ORIGIN_POSTAL_CODE` — CEP de origem.
+- `PACKAGES` — peso e medidas de cada kit embalado (**valores estimados, conferir**).
+- `FREE_SHIPPING_CEP_RANGES` — faixas de CEP com frete incluso (**vazio, preencher**).
+
+Para testar localmente, crie `.env.local` com `MELHOR_ENVIO_TOKEN=...` e rode
+`npm run dev` (o arquivo não vai para o GitHub).
