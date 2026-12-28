@@ -36,6 +36,7 @@ export const kitsSection = {
   subtitle:
     "Seja para decorar seu cantinho, surpreender alguém especial ou eternizar momentos, temos o mimo perfeito para você.",
   cta: "Quero esse kit",
+  note: "Frete à parte: o valor da entrega não está incluso nos kits e é combinado no momento do pedido.",
 };
 
 export const gallerySection = {
@@ -114,6 +115,7 @@ export const delivery = {
     "Cada pedido é produzido especialmente para você, com carinho e atenção aos detalhes.",
     `O prazo de produção é de ${productionTime} após a confirmação do pagamento e o recebimento das fotos.`,
     "A entrega presencial é combinada no momento do pedido, com taxa quando aplicável.",
+    "O frete é cobrado à parte e não está incluso no valor dos kits.",
   ],
   highlights: [
     { value: productionTime, label: "Prazo de produção" },
@@ -173,6 +175,11 @@ export const faq = [
       "A entrega presencial é combinada no momento do pedido, com taxa quando aplicável. Para outras necessidades de entrega, fale com a gente pelo WhatsApp.",
   },
   {
+    question: "O frete está incluso no valor do kit?",
+    answer:
+      "Não. O frete é cobrado à parte e o valor é informado no momento do pedido, pelo WhatsApp.",
+  },
+  {
     question: "Posso escolher fotos diferentes para cada fotoímã?",
     answer:
       "Sim! Você pode enviar uma foto diferente para cada fotoímã do seu kit. Se preferir repetir alguma imagem, é só nos avisar pelo WhatsApp.",
@@ -193,5 +200,6 @@ export const footer = {
     `Pagamento via ${paymentList}.`,
     `Produção em ${productionTime}.`,
     "Entrega presencial combinada no pedido.",
+    "Frete à parte.",
   ],
 };

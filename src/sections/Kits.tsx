@@ -27,6 +27,12 @@ export function Kits() {
             </li>
           ))}
         </ul>
+
+        <Reveal>
+          <p className="mx-auto mt-10 max-w-xl text-center text-sm leading-relaxed text-stone">
+            {kitsSection.note}
+          </p>
+        </Reveal>
       </div>
     </section>
   );
